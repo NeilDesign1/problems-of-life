@@ -135,6 +135,26 @@ work requires every edge weight around a cycle to be a constant, so that the rat
 exactly 1. The `Sh-Ih-Rh` cycle doesn't have that property, because its `Sh→Ih` edge is shared
 with (and already fully accounted for by) the other cycle.
 
+## 4b. One more attempt: a non-separable joint term
+
+Before giving up on a direct construction, I tried the obvious non-separable candidate: instead
+of scoring `Ih` and `Rh` independently and summing, score their *mismatch*,
+`h = (y - v)² / 2` where `y = Ih/Ihx`, `v = Rh/Rhx`. Computed symbolically via `totum`'s
+`change()` (see `proofs/joint_term_probe.totum.py`) and simplified using the equilibrium
+identity `r1·Ihx = (r2+mh)·Rhx`, its derivative along the real dynamics reduces to
+
+```
+y·v·(r1 + 2·r2 + 3·mh + dl)  -  y²·(r1 + r2 + 2·mh + dl)  -  v²·(r2 + mh)  +  (y - v)·Sh·Iv·bv/Ihx
+```
+
+The `y²`, `v²`, and `y·v` coefficients don't match any perfect-square pattern (a true
+`-(y-v)²`-style bound would need the `y²` and `v²` coefficients to equal half the `y·v`
+coefficient in magnitude, which they don't here — e.g. the `v²` coefficient `(r2+mh)` has no
+relation to the `y·v` coefficient `(r1+2r2+3mh+dl)` forced by any hypothesis), and there's still
+an uncancelled cross term with the infection-core variables. This single candidate doesn't work
+either; I'm leaving it in the repo as a documented negative result rather than a general proof
+that *no* non-separable function can work.
+
 ## 5. What would actually close this
 
 1. **A non-separable Lyapunov function** that couples the `Ih` and `Rh` deviations jointly rather
