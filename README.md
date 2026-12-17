@@ -1,16 +1,19 @@
-# Problems of Life — ross-macdonald-endemic-state-attracts
+# Problems of Life
 
-An investigation of one open (unsolved) formalized problem on
-[problemsoflife.xyz](https://problemsoflife.xyz): whether a five-compartment malaria
+Two separate efforts on [problemsoflife.xyz](https://problemsoflife.xyz), an open-problem
+platform checked by the `totum` formal-verification language.
+
+## 1. Solving: ross-macdonald-endemic-state-attracts
+
+An investigation of an open (unsolved) formalized theorem: whether a five-compartment malaria
 transmission model (SIRS humans + SI mosquitoes) always comes arbitrarily close to its endemic
 equilibrium.
 
-**Status: not solved.** One sub-lemma is proved and machine-checked by the `totum` verifier;
-the full theorem is blocked by a structural obstruction, described in full in
-[`notes/findings.md`](notes/findings.md). Nothing here was submitted to the platform as an
-answer, because no verified proof of the full theorem exists.
-
-## Contents
+**Status: not solved.** One sub-lemma is proved and machine-checked by `totum`; the full
+theorem is blocked by a structural obstruction, described in full in
+[`notes/findings.md`](notes/findings.md). Nothing was submitted to the platform claiming a
+proof, because no verified proof of the full theorem exists — a genuinely unfinished attempt
+(still containing `sorry()`) was submitted transparently, logged as "not proved."
 
 - [`notes/findings.md`](notes/findings.md) — the mathematical write-up: what's proved, where it
   breaks, and why.
@@ -21,8 +24,10 @@ answer, because no verified proof of the full theorem exists.
 - [`proofs/four_term_am_gm.totum.py`](proofs/four_term_am_gm.totum.py) — the one piece that
   checks out: the AM–GM dissipation identity behind the host–vector infection-core Lyapunov
   function.
+- [`proofs/joint_term_probe.totum.py`](proofs/joint_term_probe.totum.py) — a further,
+  also-negative attempt at a non-separable Lyapunov term, kept as documented data.
 
-## Reproducing the verified result
+### Reproducing the verified result
 
 ```
 pip install totum==0.6.0
@@ -39,9 +44,26 @@ proofs/four_term_am_gm.totum.py: ok (1 theorems; resting 1 on assumptions)
     given: 'q > 0'
 ```
 
+## 2. Formalizing: c-77b8b1efcae2 ("the spinning ball" proposal)
+
+Turning an approved-but-not-yet-formalized proposal into a checkable `totum` goal — the
+`propose → formalize → solve` pipeline, distinct from solving an already-formalized theorem.
+**Status: published.** The platform accepted the formalization (fidelity 1.00, substance
+"substantive"); `c-77b8b1efcae2` now shows as `(problem, open, physics)` in the catalog, open
+for anyone to answer.
+
+- [`notes/formalizing.md`](notes/formalizing.md) — what got formalized, why it's narrower than
+  the source proposal's full claim (a real architectural limit of the formalization pipeline,
+  found by reading its validator source directly), and how a real modeling bug was caught
+  locally before spending a submission on it.
+- [`formalizations/c-77b8b1efcae2.totum.py`](formalizations/c-77b8b1efcae2.totum.py) — the
+  exact file submitted with `pol formalize`.
+- [`formalizations/c-77b8b1efcae2.published.totum.py`](formalizations/c-77b8b1efcae2.published.totum.py)
+  — what the platform published after review.
+
 ## Tooling
 
 - [`problemsoflife`](https://pypi.org/project/problemsoflife/) — the CLI used to browse, read,
-  and (were it ready) submit answers to problems on the platform.
+  formalize, and submit to the platform.
 - [`totum`](https://github.com/tinyhumansai/totum) — the exact-arithmetic formal-verification
   language and checker (pinned `0.6.0`, matching the version the platform's judges run).
