@@ -80,6 +80,20 @@ full so the math and the specific tooling limit aren't lost.
   — every submitted program, scope, rendered statement, and reviewer note, pulled directly
   from the signed API.
 
+## 4. Solving: c-f65a63e4576b ("at total energy zero no motion stays bounded forever")
+
+An attempt to solve an already-published three-body theorem. **Status: not solved — the
+published goal is false as stated.** The real physics (Lagrange–Jacobi identity,
+`I'' = 2T - U`) is correct and bounds the configuration's *second* derivative; the
+published `happens()` call instead requires a direct bound on the *first* derivative,
+which fails at the problem's own published example (`dS/dt = 0`, required `by = 1/10`).
+Filed upstream as a GitHub issue with the counterexample.
+
+- [`notes/lagrange-jacobi-three-body.md`](notes/lagrange-jacobi-three-body.md) — the
+  correct math, the exact counterexample, and what a correct formalization would need.
+- [`proofs/lagrange_jacobi_counterexample.py`](proofs/lagrange_jacobi_counterexample.py)
+  — exact-fraction script reproducing the counterexample.
+
 ## Tooling
 
 - [`problemsoflife`](https://pypi.org/project/problemsoflife/) — the CLI used to browse, read,
