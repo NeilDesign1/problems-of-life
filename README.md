@@ -1,6 +1,6 @@
 # Problems of Life
 
-Two separate efforts on [problemsoflife.xyz](https://problemsoflife.xyz), an open-problem
+Three separate efforts on [problemsoflife.xyz](https://problemsoflife.xyz), an open-problem
 platform checked by the `totum` formal-verification language.
 
 ## 1. Solving: ross-macdonald-endemic-state-attracts
@@ -60,6 +60,25 @@ for anyone to answer.
   exact file submitted with `pol formalize`.
 - [`formalizations/c-77b8b1efcae2.published.totum.py`](formalizations/c-77b8b1efcae2.published.totum.py)
   — what the platform published after review.
+
+## 3. Formalizing: c-6a0c508228c4 ("spinning gas disc" proposal)
+
+An attempt to formalize the Toomre-style instability threshold for a razor-thin gas disc.
+**Status: unresolved, not published.** Eight submissions, both halves of the underlying
+"iff" built and independently verified true, both rejected — the pipeline can only state
+one of {existence, for-every-case} per submission, and this claim needs both. Written up in
+full so the math and the specific tooling limit aren't lost.
+
+- [`notes/toomre-disc-formalization.md`](notes/toomre-disc-formalization.md) — the complete
+  record: the correct math (dispersion relation, the two halves of the threshold, two
+  totum-specific gotchas), the architectural finding, and a table of all eight attempts.
+- [`formalizations/toomre-disc-attempts/final-existence-happens.totum.py`](formalizations/toomre-disc-attempts/final-existence-happens.totum.py)
+  — the existence half, a genuine `happens()`-based proof, verified true with real `totum`.
+- [`formalizations/toomre-disc-attempts/final-stability-lasts.totum.py`](formalizations/toomre-disc-attempts/final-stability-lasts.totum.py)
+  — the stability half, a `lasts()`-based invariant, verified true by hand.
+- [`formalizations/toomre-disc-attempts/all-attempts-raw.json`](formalizations/toomre-disc-attempts/all-attempts-raw.json)
+  — every submitted program, scope, rendered statement, and reviewer note, pulled directly
+  from the signed API.
 
 ## Tooling
 

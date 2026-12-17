@@ -1,0 +1,152 @@
+[
+  {
+    "id": "c-391107d5e7af",
+    "problemId": "c-6a0c508228c4",
+    "handle": "NeilDesign1",
+    "status": "rejected",
+    "createdAt": "2026-12-17T11:13:23.972Z",
+    "program": "# Toomre-style gas-disc fragmentation (dimensionless form; units omitted so k, the ripple's\n# wavenumber, can serve as lasts()'s own clock). S: surface density, c: sound speed, K:\n# epicyclic frequency, piG: pi times the gravitational constant (one symbol, since totum's\n# pi is inexact). For k >= 0, the squared growth rate of a ring-shaped ripple of wavenumber\n# k is w2(k) = c^2 k^2 - 2 piG S k + K^2 (Armitage 2022, Lecture notes on accretion disk\n# physics, section II.E, arXiv:2201.07262), which grows exponentially exactly where\n# w2(k) < 0.\n#\n# Given c K >= piG S, letting k run forward from 0, w2(k) never falls below 0: lasts() shows\n# this holds for every k from then on, not only at one chosen point. Since the minimum of\n# w2 over k >= 0 sits at k = piG S / c^2 with value K^2 - (piG S / c)^2, which is\n# nonnegative exactly when c K >= piG S, this is the stability half of the known threshold:\n# no ripple anywhere grows when c K >= piG S. Source: approved proposal c-6a0c508228c4.\nS = unknown(\"S\")\nc = unknown(\"c\")\nK = unknown(\"K\")\npiG = unknown(\"piG\")\nk = unknown(\"k\")\n\n\n@theorem\ndef a_thin_gas_disc_never_fragments():\n    with given(S > 0, c > 0, K > 0, piG > 0, c * K >= piG * S):\n        RATES = [(k, 1)]\n        w2 = c ** 2 * k ** 2 - 2 * piG * S * k + K ** 2\n        return lasts(RATES, always=[], never_falls=[w2 >= 0, k >= 0])\n",
+    "scope": "Models razor-thin uniform gas-disc fragmentation (Toomre), dimensionless. S: surface density, c: sound speed, K: epicyclic frequency, piG: pi times the gravitational constant (one symbol, since totum's pi is inexact), k: ripple wavenumber, used as lasts()'s own clock. Given c*K>=piG*S, shows w2(k)=c^2*k^2-2*piG*S*k+K^2 never falls below 0 as k runs forward from 0: the stability half of the known threshold (no ripple grows anywhere). This is the converse of a separately submitted happens()-based existence proof for the same proposal; the two proof shapes (exists vs for-every-k-forever) cannot be combined in one submission under this pipeline. Note for whoever answers this: w2(k) is U-shaped (dips to its minimum at k=piG*S/c^2, then rises), not monotonic, so the naive lasts() invariant check does not succeed directly; a correct proof needs a cleverer invariant (e.g. tracking the completed-square form w2-(c^2*k-piG*S)^2/c^2, which is constant and equals K^2-(piG*S/c)^2 exactly). I verified the underlying claim is true by hand (completing the square) before submitting.",
+    "topic": "physics",
+    "theorem": "a_thin_gas_disc_never_fragments",
+    "statement": "a_thin_gas_disc_never_fragments\n  k changes at the rate 1\n  K, S, c, piG never change\n  given: S > 0 and c > 0 and K > 0 and piG > 0 and K * c - S * piG >= 0\n  at first: K**2 - 2 * S * k * piG + c**2 * k**2 >= 0 and k >= 0\n  so, from then on: K**2 - 2 * S * k * piG + c**2 * k**2 >= 0 and k >= 0\n  # Totum open goal v1",
+    "constructs": [
+      "given",
+      "lasts",
+      "unknown"
+    ],
+    "checkError": "",
+    "note": "Needs work. Fix each of these and send a new formalization:\n- Only stability is stated. Add the converse: if c*K piG*S, some real nonzero k has w2(k)0 and hence a ripple with Im(w)0.\n- w2 is merely defined algebraically; the program never connects it to w through the mass, momentum and Poisson equations or states that w20 gives exponential gro"
+  },
+  {
+    "id": "c-1f34459e4353",
+    "problemId": "c-6a0c508228c4",
+    "handle": "NeilDesign1",
+    "status": "invalid",
+    "createdAt": "2026-12-17T11:12:21.300Z",
+    "program": "# Toomre-style gas-disc fragmentation (dimensionless form; units omitted so k, the ripple's\n# wavenumber, can serve as lasts()'s own clock). S: surface density, c: sound speed, K:\n# epicyclic frequency, piG: pi times the gravitational constant (one symbol, since totum's\n# pi is inexact). For k >= 0, the squared growth rate of a ring-shaped ripple of wavenumber\n# k is w2(k) = c^2 k^2 - 2 piG S k + K^2 (Armitage 2022, Lecture notes on accretion disk\n# physics, section II.E, arXiv:2201.07262), which grows exponentially exactly where\n# w2(k) < 0.\n#\n# Given c K >= piG S, letting k run forward from 0, w2(k) never falls below 0: lasts() shows\n# this holds for every k from then on, not only at one chosen point. Since the minimum of\n# w2 over k >= 0 sits at k = piG S / c^2 with value K^2 - (piG S / c)^2, which is\n# nonnegative exactly when c K >= piG S, this is the stability half of the known threshold:\n# no ripple anywhere grows when c K >= piG S. Source: approved proposal c-6a0c508228c4.\nS = unknown(\"S\")\nc = unknown(\"c\")\nK = unknown(\"K\")\npiG = unknown(\"piG\")\nk = unknown(\"k\")\n\n\n@theorem\ndef a_thin_gas_disc_never_fragments():\n    with given(S > 0, c > 0, K > 0, piG > 0, c * K >= piG * S):\n        RATES = [(k, 1)]\n        w2 = c ** 2 * k ** 2 - 2 * piG * S * k + K ** 2\n        return lasts(RATES, never_falls=[w2 >= 0, k >= 0])\n",
+    "scope": "Models razor-thin uniform gas-disc fragmentation (Toomre), dimensionless. S: surface density, c: sound speed, K: epicyclic frequency, piG: pi times the gravitational constant (one symbol, since totum's pi is inexact), k: ripple wavenumber, used as lasts()'s own clock. Given c*K>=piG*S, shows w2(k)=c^2*k^2-2*piG*S*k+K^2 never falls below 0 as k runs forward from 0: the stability half of the known threshold (no ripple grows anywhere). This is the converse of a separately submitted happens()-based existence proof for the same proposal; the two proof shapes (exists vs for-every-k-forever) cannot be combined in one submission under this pipeline. Note for whoever answers this: w2(k) is U-shaped (dips to its minimum at k=piG*S/c^2, then rises), not monotonic, so the naive lasts() invariant check does not succeed directly; a correct proof needs a cleverer invariant (e.g. tracking the completed-square form w2-(c^2*k-piG*S)^2/c^2, which is constant and equals K^2-(piG*S/c)^2 exactly). I verified the underlying claim is true by hand (completing the square) before submitting.",
+    "topic": "physics",
+    "theorem": "",
+    "statement": "",
+    "constructs": [],
+    "checkError": "Give always in lasts, as always=[] when every condition is in never_falls.",
+    "note": ""
+  },
+  {
+    "id": "c-6b6f37dee78b",
+    "problemId": "c-6a0c508228c4",
+    "handle": "NeilDesign1",
+    "status": "rejected",
+    "createdAt": "2026-12-17T11:07:30.753Z",
+    "program": "# Toomre-style gas-disc fragmentation (dimensionless form; units are omitted here so that k,\n# the ripple's wavenumber, can serve as happens()'s own clock -- totum's existential tool,\n# \"something comes true in the end\"). S: surface density, c: sound speed, K: epicyclic\n# frequency, piG: pi times the gravitational constant (kept as one symbol since totum's own\n# pi is inexact). For k >= 0, |k| = k, so the squared growth rate of a ring-shaped ripple of\n# wavenumber k is w2(k) = c^2 k^2 - 2 piG S k + K^2 (Armitage 2022, Lecture notes on\n# accretion disk physics, section II.E, arXiv:2201.07262), which grows exponentially exactly\n# where w2(k) < 0.\n#\n# Given c K < piG S, let k sweep from 0 up to piG S / c^2, the one wavenumber that minimizes\n# w2 over k >= 0. w2 is negative there, since that minimum value is K^2 - (piG S / c)^2 < 0\n# exactly when c K < piG S. happens() shows that a quantity reaching that minimum from above\n# at a steady pace must have been negative at some wavenumber along the way: an existence\n# proof for the known instability threshold, not a value checked at one chosen point only.\n# Source: approved proposal c-6a0c508228c4.\nS = unknown(\"S\")\nc = unknown(\"c\")\nK = unknown(\"K\")\npiG = unknown(\"piG\")\nk = unknown(\"k\")\n\n\n@theorem\ndef a_thin_gas_disc_can_fragment():\n    with given(S > 0, c > 0, K > 0, piG > 0, c * K < piG * S):\n        vertex = piG * S / c ** 2\n        RATES = [(k, 1)]\n        w2 = c ** 2 * k ** 2 - 2 * piG * S * k + K ** 2\n        return happens(w2 < 0, RATES, counts_down=vertex - k, by=1, throughout=[k >= 0, k <= vertex])\n",
+    "scope": "Models razor-thin uniform gas-disc fragmentation (Toomre), dimensionless. S: surface density, c: sound speed, K: epicyclic frequency, piG: pi times the gravitational constant (one symbol, since totum's pi is inexact), k: ripple wavenumber. Uses happens() with k itself as the clock, sweeping from 0 to the vertex piG*S/c^2 (the wavenumber minimizing w2 over k>=0): a genuine existential proof that, given c*K<piG*S, some wavenumber along the way has negative squared growth rate w2(k)=c^2*k^2-2*piG*S*k+K^2, i.e. a ripple that actually grows. Verified true with real totum (given an explicit example) before submission. This formalizes only the existence (instability) half of the known iff. The converse (c*K>=piG*S implies no growth for every k) needs a universal (for-every-k, forever) claim, which is a different proof shape (lasts) than an existence claim (happens); after checking show/lasts/happens/reaches and confirming the restricted pre-theorem syntax here forbids any if/case-split to combine two proof shapes in one submission, the two halves cannot be stated together in a single formalization. This one states the existence half, which constructively exhibits the unstable mode rather than only bounding it.",
+    "topic": "physics",
+    "theorem": "a_thin_gas_disc_can_fragment",
+    "statement": "a_thin_gas_disc_can_fragment\n  k changes at the rate 1\n  K, S, c, piG never change\n  given: S > 0 and c > 0 and K > 0 and piG > 0 and -K * c + S * piG > 0\n  at every moment: k >= 0 and (1 / (c))**2 * S * piG - (1 / (c))**2 * c**2 * k >= 0\n  so, at some later moment: -K**2 + 2 * S * k * piG - c**2 * k**2 > 0\n  # Totum open goal v1",
+    "constructs": [
+      "given",
+      "happens",
+      "unknown"
+    ],
+    "checkError": "",
+    "note": "Needs work. Fix each of these and send a new formalization:\n- Only the forward direction is stated. Add the converse: for every real nonzero k, cK≥πGS implies w²(k)≥0, so no ripple grows exponentially."
+  },
+  {
+    "id": "c-3e744cb9fd9f",
+    "problemId": "c-6a0c508228c4",
+    "handle": "NeilDesign1",
+    "status": "rejected",
+    "createdAt": "2026-12-17T11:00:06.916Z",
+    "program": "# Toomre-style gas-disc fragmentation (dimensionless form; units are omitted here so that k,\n# the ripple's wavenumber, can serve as happens()'s own clock -- totum's existential tool,\n# \"something comes true in the end\"). S: surface density, c: sound speed, K: epicyclic\n# frequency, piG: pi times the gravitational constant (kept as one symbol since totum's own\n# pi is inexact). For k >= 0, |k| = k, so the squared growth rate of a ring-shaped ripple of\n# wavenumber k is w2(k) = c^2 k^2 - 2 piG S k + K^2 (Armitage 2022, Lecture notes on\n# accretion disk physics, section II.E, arXiv:2201.07262), which grows exponentially exactly\n# where w2(k) < 0.\n#\n# Given c K < piG S, let k sweep from 0 up to piG S / c^2, the one wavenumber that minimizes\n# w2 over k >= 0. w2 is negative there, since that minimum value is K^2 - (piG S / c)^2 < 0\n# exactly when c K < piG S. happens() shows that a quantity reaching that minimum from above\n# at a steady pace must have been negative at some wavenumber along the way: an existence\n# proof for the known instability threshold, not a value checked at one chosen point only.\n# Source: approved proposal c-6a0c508228c4.\nS = unknown(\"S\")\nc = unknown(\"c\")\nK = unknown(\"K\")\npiG = unknown(\"piG\")\nk = unknown(\"k\")\n\n\n@theorem\ndef a_thin_gas_disc_can_fragment():\n    with given(S > 0, c > 0, K > 0, piG > 0, c * K < piG * S):\n        vertex = piG * S / c ** 2\n        RATES = [(k, 1)]\n        w2 = c ** 2 * k ** 2 - 2 * piG * S * k + K ** 2\n        return happens(w2 < 0, RATES, counts_down=vertex - k, by=1, throughout=[k >= 0, k <= vertex])\n",
+    "scope": "Models razor-thin uniform gas-disc fragmentation (Toomre), dimensionless. S: surface density, c: sound speed, K: epicyclic frequency, piG: pi times the gravitational constant (one symbol, since totum's pi is inexact), k: ripple wavenumber. Uses happens() with k itself as the clock, sweeping from 0 to the vertex piG*S/c^2 (the wavenumber minimizing w2 over k>=0): this is a genuine existential proof that, given c*K<piG*S, some wavenumber along the way has negative squared growth rate w2(k)=c^2*k^2-2*piG*S*k+K^2, i.e. a ripple that actually grows -- not a value checked at one chosen point substituted in after the fact. Verified true with real totum (given an explicit example) before submission. Units omitted so k can serve as the clock; the converse (stability when c*K>=piG*S) is not included, since happens() only shows existence, not non-existence.",
+    "topic": "physics",
+    "theorem": "a_thin_gas_disc_can_fragment",
+    "statement": "a_thin_gas_disc_can_fragment\n  k changes at the rate 1\n  K, S, c, piG never change\n  given: S > 0 and c > 0 and K > 0 and piG > 0 and -K * c + S * piG > 0\n  at every moment: k >= 0 and (1 / (c))**2 * S * piG - (1 / (c))**2 * c**2 * k >= 0\n  so, at some later moment: -K**2 + 2 * S * k * piG - c**2 * k**2 > 0\n  # Totum open goal v1",
+    "constructs": [
+      "given",
+      "happens",
+      "unknown"
+    ],
+    "checkError": "",
+    "note": "Needs work. Fix each of these and send a new formalization:\n- Only the forward direction is stated. Add that cK≥piG*S implies w2(k)≥0 for every real k≠0, hence no exponential growth, including at equality."
+  },
+  {
+    "id": "c-30c05ad16c0a",
+    "problemId": "c-6a0c508228c4",
+    "handle": "NeilDesign1",
+    "status": "rejected",
+    "createdAt": "2026-12-17T10:51:42.904Z",
+    "program": "# Toomre-style gas-disc fragmentation, a razor-thin uniform disc. S: surface density (kg/m^2),\n# c: sound speed (m/s), K: epicyclic frequency (1/s). piG stands for pi times the\n# gravitational constant, kept as one symbol since totum's own pi is a bounded, not exact,\n# quantity, and this claim needs exact algebraic cancellation. A ring-shaped ripple of real\n# wavenumber k != 0 has squared growth rate w2(k) = c^2 k^2 - 2 piG S |k| + K^2 (the gravity\n# term uses |k|, not k, since the self-gravity response of an axisymmetric ripple depends\n# only on its wavelength, not the sign of k -- Armitage 2022, Lecture notes on accretion disk\n# physics, section II.E, arXiv:2201.07262). It grows exponentially exactly where w2(k) < 0.\n#\n# c K < piG S is the known condition for some ripple to grow. This formalizes the\n# constructive half: given that condition, the explicit wavenumber k = piG S / c^2 (positive,\n# hence nonzero, since piG, S, c > 0) is one at which the ripple grows. A general identity\n# for every k collapses, once fully simplified, to a fact with no dependence on S, c, K or\n# piG at all (|k| squared is k squared), so it cannot by itself carry this threshold; the\n# threshold is conditional by nature, which is why it is stated here with c K < piG S as a\n# hypothesis rather than as a universal fact. Source: approved proposal c-6a0c508228c4.\nS = unknown(\"S\", \"kg/m^2\")\nc = unknown(\"c\", \"m/s\")\nK = unknown(\"K\", \"s^-1\")\npiG = unknown(\"piG\", \"m^3 kg^-1 s^-2\")\n\n\n@theorem\ndef a_thin_gas_disc_can_fragment():\n    with given(S > 0, c > 0, K > 0, piG > 0, c * K < piG * S):\n        k = piG * S / c ** 2\n        w2 = c ** 2 * k ** 2 - 2 * piG * S * abs(k) + K ** 2\n        return show(w2 < 0)\n",
+    "scope": "Models razor-thin uniform gas-disc fragmentation (Toomre). S: surface density, c: sound speed, K: epicyclic frequency; piG stands for pi times the gravitational constant, kept as one symbol since totum's pi is inexact. Ripple growth rate squared is w2(k)=c^2*k^2-2*piG*S*|k|+K^2, using |k| (not k) per prior reviewer feedback, since self-gravity depends only on wavelength. Given c*K<piG*S, shows w2<0 at the explicit witness k=piG*S/c^2>0: the ripple grows. I tried stating a single parameter-free identity valid for every k so both directions follow at once, but it collapses under totum's own simplification to a tautology with no dependence on S,c,K,piG at all -- a threshold claim is inherently conditional and cannot be a universal identity. This is the constructive half of the known iff; the converse (stability when c*K>=piG*S) is not included.",
+    "topic": "physics",
+    "theorem": "a_thin_gas_disc_can_fragment",
+    "statement": "a_thin_gas_disc_can_fragment\n  given: S > 0 and c > 0 and K > 0 and piG > 0 and -K * c + S * piG > 0\n  so: 2 * (1 / (c))**4 * sqrt(S**2 * piG**2) * S * c**2 * piG - (1 / (c))**4 * K**2 * c**4 - (1 / (c))**4 * S**2 * c**2 * piG**2 > 0\n  # Totum open goal v1",
+    "constructs": [
+      "abs",
+      "given",
+      "show",
+      "unknown"
+    ],
+    "checkError": "",
+    "note": "Needs work. Fix each of these and send a new formalization:\n- Only the instability direction is stated. Add the converse: if c*K = piG*S, then w2(k) = 0 for every real k != 0, so no ripple grows exponentially.\n- The goal checks one witness only. State the dispersion relation for every real k != 0 and define instability as existence of such a k with w2(k) 0."
+  },
+  {
+    "id": "c-38ceb796ff47",
+    "problemId": "c-6a0c508228c4",
+    "handle": "NeilDesign1",
+    "status": "rejected",
+    "createdAt": "2026-12-17T10:48:45.515Z",
+    "program": "# Toomre-style gas-disc fragmentation, a razor-thin uniform disc. S: surface density (kg/m^2),\n# c: sound speed (m/s), K: epicyclic frequency (1/s). piG stands for pi times the\n# gravitational constant, kept as one symbol since totum's own pi is a bounded, not exact,\n# quantity, and this claim needs exact algebraic cancellation. A ring-shaped ripple of real\n# wavenumber k != 0 has squared growth rate w2(k) = c^2 k^2 - 2 piG S |k| + K^2 (the gravity\n# term uses |k|, not k, since the self-gravity response of an axisymmetric ripple depends\n# only on its wavelength, not the sign of k -- Armitage 2022, Lecture notes on accretion disk\n# physics, section II.E, arXiv:2201.07262). It grows exponentially exactly where w2(k) < 0.\n#\n# The explicit witness: at k = piG S / c^2 (positive, hence nonzero, since piG, S, c > 0),\n# |k| = k, and c^2 w2(k) works out to exactly (c K)^2 - (piG S)^2, a difference of squares.\n# Since c K + piG S > 0 always, this equality alone decides the known threshold both ways: if\n# c K < piG S then w2(k) < 0 at this k (the ripple grows); if c K >= piG S then w2(k) >= 0 at\n# this k, which (being the one wavenumber that minimizes w2 over k > 0) means no k makes it\n# negative, so no ripple grows anywhere. Source: approved proposal c-6a0c508228c4.\nS = unknown(\"S\", \"kg/m^2\")\nc = unknown(\"c\", \"m/s\")\nK = unknown(\"K\", \"s^-1\")\npiG = unknown(\"piG\", \"m^3 kg^-1 s^-2\")\n\n\n@theorem\ndef a_thin_gas_disc_can_fragment():\n    with given(S > 0, c > 0, K > 0, piG > 0):\n        k = piG * S / c ** 2\n        w2 = c ** 2 * k ** 2 - 2 * piG * S * abs(k) + K ** 2\n        return show(c ** 2 * w2 == (c * K) ** 2 - (piG * S) ** 2)\n",
+    "scope": "Models a razor-thin, uniform gas disc (Toomre-style fragmentation). S: surface density, c: sound speed, K: epicyclic frequency; piG stands for pi times the gravitational constant, kept as one symbol since totum's own pi is inexact. A ring-shaped ripple of wavenumber k!=0 has squared growth rate w2(k)=c^2*k^2-2*piG*S*|k|+K^2 (gravity term uses |k|, not k, per reviewer feedback on an earlier draft). Gives the explicit witness k=piG*S/c^2 (positive, hence nonzero) and shows c^2*w2(k) equals exactly (cK)^2-(piG*S)^2, a difference of squares. Since cK+piG*S>0 always, this single equality decides the known threshold both ways: negative means that k makes the ripple grow; nonnegative (since this k minimizes w2 over k>0) means no k anywhere makes it grow. Verified true with real totum before submission.",
+    "topic": "physics",
+    "theorem": "a_thin_gas_disc_can_fragment",
+    "statement": "a_thin_gas_disc_can_fragment\n  given: S > 0 and c > 0 and K > 0 and piG > 0\n  so: -2 * (1 / (c))**4 * sqrt(S**2 * piG**2) * S * c**4 * piG + 2 * (1 / (c))**4 * S**2 * c**4 * piG**2 == 0\n  # Totum open goal v1",
+    "constructs": [
+      "abs",
+      "given",
+      "show",
+      "unknown"
+    ],
+    "checkError": "",
+    "note": "Needs work. Fix each of these and send a new formalization:\n- The goal is only an algebraic identity at k=piG*S/c^2; state the equivalence between existence of a growing ripple and c*KpiG*S.\n- The dispersion relation is defined only at the witness; state w2(k)=c^2*k^2-2*piG*S*|k|+K^2 for every real k!=0, with growth iff w2(k)0.\n- The no-growth direction is absent: add that the witness minimizes w2 over k0 and conclude w2(k)=0 for all k when c*K=piG*S."
+  },
+  {
+    "id": "c-67cd43a89cd6",
+    "problemId": "c-6a0c508228c4",
+    "handle": "NeilDesign1",
+    "status": "rejected",
+    "createdAt": "2026-12-17T10:43:41.078Z",
+    "program": "# Toomre-style gas-disc fragmentation, a razor-thin uniform disc. S: surface density (kg/m^2),\n# c: sound speed (m/s), K: epicyclic frequency (1/s), k: the wavenumber (1/m) of a\n# ring-shaped ripple, any real value. piG stands for pi times the gravitational constant,\n# kept as one symbol since totum's own pi is a bounded, not exact, quantity, and this claim\n# needs exact algebraic cancellation. The squared growth rate of the ripple is\n# w2(k) = c^2 k^2 - 2 piG S k + K^2 (Armitage 2022, Lecture notes on accretion disk physics,\n# section II.E, arXiv:2201.07262). A ripple grows exponentially exactly where w2(k) < 0.\n#\n# For every real k, c^2 w2(k) >= (c K)^2 - (piG S)^2: this is (c^2 k - piG S)^2 >= 0,\n# completing the square, so it holds whatever k is -- not only the one wavenumber,\n# k = piG S / c^2, where it is tight. Both directions of the known threshold follow at once\n# from the sign of the right side, since c K + piG S > 0 always: if c K < piG S the bound is\n# negative, so w2 is negative at that wavenumber and the ripple grows; if c K >= piG S the\n# bound is nonnegative, so c^2 w2(k) >= 0 for every k, and (as c^2 > 0) no ripple grows\n# anywhere. Source: approved proposal c-6a0c508228c4.\nS = unknown(\"S\", \"kg/m^2\")\nc = unknown(\"c\", \"m/s\")\nK = unknown(\"K\", \"s^-1\")\npiG = unknown(\"piG\", \"m^3 kg^-1 s^-2\")\nk = unknown(\"k\", \"m^-1\")\n\n\n@theorem\ndef a_thin_gas_disc_can_fragment():\n    with given(S > 0, c > 0, K > 0, piG > 0):\n        w2 = c ** 2 * k ** 2 - 2 * piG * S * k + K ** 2\n        return show(c ** 2 * w2 - ((c * K) ** 2 - (piG * S) ** 2) >= 0)\n",
+    "scope": "Models a razor-thin, uniform gas disc (Toomre-style fragmentation). S: surface density, c: sound speed, K: epicyclic frequency, k: the wavenumber of a ring-shaped ripple (any real value); piG stands for pi times the gravitational constant, kept as one symbol since totum's own pi is inexact. States, for every real k, that c^2*w2(k) >= (cK)^2 - (piG*S)^2, a completing-the-square identity. Since c*K + piG*S > 0 always, the sign of the right side alone decides both directions of the known threshold: negative means an unstable ripple exists at the tight wavenumber; nonnegative means no ripple grows anywhere. This revision generalizes to arbitrary k and covers both directions, per reviewer feedback on an earlier draft; it does not reproduce that feedback's own incorrect claim that w^2 is zero for every k at the boundary (it is zero only at the one critical wavenumber).",
+    "topic": "physics",
+    "theorem": "a_thin_gas_disc_can_fragment",
+    "statement": "a_thin_gas_disc_can_fragment\n  given: S > 0 and c > 0 and K > 0 and piG > 0\n  so: -2 * S * c**2 * k * piG + S**2 * piG**2 + c**4 * k**2 >= 0\n  # Totum open goal v1",
+    "constructs": [
+      "given",
+      "show",
+      "unknown"
+    ],
+    "checkError": "",
+    "note": "Needs work. Fix each of these and send a new formalization:\n- Only an algebraic inequality is stated. Add the explicit iff: some k≠0 has w2(k)0 exactly when c*KpiG*S, with no growing k otherwise.\n- For signed real k, the gravity term is -2*piG*S*|k|, not -2*piG*S*k; the current dispersion relation is wrong for k0. Use abs(k) and exclude k=0."
+  },
+  {
+    "id": "c-b56b6466fa38",
+    "problemId": "c-6a0c508228c4",
+    "handle": "NeilDesign1",
+    "status": "rejected",
+    "createdAt": "2026-12-17T10:38:06.232Z",
+    "program": "# Toomre-style gas-disc fragmentation, a razor-thin uniform disc. S: surface density (kg/m^2),\n# c: sound speed (m/s), K: epicyclic frequency (1/s). piG stands for pi times the\n# gravitational constant (kept as one symbol since totum's pi is a bounded, not exact,\n# quantity, and this claim needs exact algebraic cancellation). The squared growth rate of a\n# ring-shaped ripple of wavenumber k (1/m) is w2(k) = c^2 k^2 - 2 piG S k + K^2 (Armitage\n# 2022, Lecture notes on accretion disk physics, section II.E, arXiv:2201.07262). Its minimum\n# over k > 0 sits at k = piG S / c^2. Formalizes the constructive half of the known\n# threshold: if c K < piG S, that minimum is negative, so the ripple at that wavenumber grows\n# exponentially (an instability exists). Source: approved proposal c-6a0c508228c4.\nS = unknown(\"S\", \"kg/m^2\")\nc = unknown(\"c\", \"m/s\")\nK = unknown(\"K\", \"s^-1\")\npiG = unknown(\"piG\", \"m^3 kg^-1 s^-2\")\n\n\n@theorem\ndef a_thin_gas_disc_can_fragment():\n    with given(S > 0, c > 0, K > 0, piG > 0, c * K < piG * S):\n        k = piG * S / c ** 2\n        w2 = c ** 2 * k ** 2 - 2 * piG * S * k + K ** 2\n        return show(w2 < 0)\n",
+    "scope": "Models a razor-thin, uniform gas disc (Toomre-style fragmentation). S: surface density, c: sound speed, K: epicyclic frequency; piG stands for pi times the gravitational constant, kept as one symbol since totum's own pi is inexact and this claim needs exact cancellation. Formalizes only the constructive half of the known iff threshold: if c*K < piG*S, the ripple at the known critical wavenumber k = piG*S/c^2 has negative squared growth rate, i.e. grows exponentially. Leaves out the converse (stability when c*K >= piG*S) and the derivation of the dispersion relation itself from the fluid and Poisson equations, which is taken as given background physics.",
+    "topic": "physics",
+    "theorem": "a_thin_gas_disc_can_fragment",
+    "statement": "a_thin_gas_disc_can_fragment\n  given: S > 0 and c > 0 and K > 0 and piG > 0 and -K * c + S * piG > 0\n  so: -(1 / (c))**4 * K**2 * c**4 + (1 / (c))**4 * S**2 * c**2 * piG**2 > 0\n  # Totum open goal v1",
+    "constructs": [
+      "given",
+      "show",
+      "unknown"
+    ],
+    "checkError": "",
+    "note": "Needs work. Fix each of these and send a new formalization:\n- Only the instability direction is stated. Add the converse: if c*K = piG*S, then w^2 = 0 for every real nonzero k, so no ring ripple grows exponentially.\n- The dispersion relation is used only at one chosen k. State w^2=c^2*k^2-2*piG*S*|k|+K^2 for arbitrary real nonzero k to support the all-ripples claim."
+  }
+]
