@@ -94,6 +94,29 @@ Filed upstream as a GitHub issue with the counterexample.
 - [`proofs/lagrange_jacobi_counterexample.py`](proofs/lagrange_jacobi_counterexample.py)
   — exact-fraction script reproducing the counterexample.
 
+## 5. Solving: c-2b5604b99bba ("Newton's pull stays within bounds of its tidal approximations")
+
+An attempt to solve an open, already-formalized theorem: explicit bounds on how far a point
+mass's Newtonian pull strays from its linear and quadratic tidal (Taylor) approximations, and on
+its second and third derivatives. **Status: not solved.** Two of the goal's four conjuncts — the
+pointwise bounds on `D^2F` and `D^3F`, "for every `z != 0` and every `h`" — are proved in full
+and machine-checked, via a Cauchy–Schwarz reduction of the vector norm bound to a scalar SOS
+identity. The other two (the actual Taylor-remainder bounds, (A) and (B)) are not: the
+mathematical route is laid out in full (`along_segment` + `taylor_bound`, with the segment
+staying at distance `>= s|Y|` and the pointwise derivative bound evaluated at the worst point of
+the segment), and a real plumbing bug was found and fixed along the way (a missing `r^2`
+chain-rule factor), but `taylor_bound`'s own two-level internal recursion does not accept the
+needed `using` hint at the level that requires it — a narrower, more specific gap than the
+source proposal's "no vector-valued Taylor remainder rule," since the scalar reformulation here
+is exactly `taylor_bound`'s intended shape.
+
+- [`notes/tidal-taylor-remainder.md`](notes/tidal-taylor-remainder.md) — the full math, what's
+  proved, the exact obstruction, and what would still be needed.
+- [`proofs/tidal_derivative_bounds.totum.py`](proofs/tidal_derivative_bounds.totum.py) — the
+  proved pieces (second- and third-derivative bounds, the segment-distance lemma), checked.
+- [`proofs/tidal-attempts/published-goal.totum.py`](proofs/tidal-attempts/published-goal.totum.py)
+  — the exact goal as pinned by the platform.
+
 ## Tooling
 
 - [`problemsoflife`](https://pypi.org/project/problemsoflife/) — the CLI used to browse, read,
