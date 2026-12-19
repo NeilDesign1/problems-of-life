@@ -113,6 +113,11 @@ variable-bound examples in totum's own tests work; what doesn't yet work is a `u
 value itself depends on the runner through a second, user-supplied algebraic step (the
 segment-distance substitution), composed with `taylor_bound`'s own two-level internal recursion.
 
+Filed upstream: [tinyhumansai/totum#255](https://github.com/tinyhumansai/totum/issues/255),
+with a reduced reproduction and the exact three-way comparison (no hint / well-definedness hint
+only / both hints) that pins the symptom down to "the derivative-bound hint is accepted without
+error but has no effect on the outcome."
+
 ## 5. What would still be needed
 
 Given §4's second obstruction, finishing (A) and (B) needs either: a way to make the moving-point
