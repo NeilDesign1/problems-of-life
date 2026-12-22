@@ -16,22 +16,29 @@ this looked tractable.
 
 ## Status
 
-- **`proofs/kepler-lipschitz-attempt/energy_bound.totum.py`** — the **energy claim is fully
-  proved**, both directions (`energy_abs_bound`, the last theorem in the file), machine-checked,
-  resting on exactly the problem's stated hypotheses and nothing else (confirmed clean — no
-  leaked assumptions anywhere in the chain). 17 theorems total, ending with that one.
-- **`proofs/kepler-lipschitz-attempt/spin_bound_wip.totum.py`** — the **spin claim is not
-  finished**. Built and verified, in a *separate* file (kept apart from the energy file on
-  purpose — see "why two files" below): the cross-product bound (`|a x b| <= |a||b|`), the
-  cross-product-difference identity, the triangle/Cauchy–Schwarz chain bounding
-  `|(r x v) - (r' x v')|`, and the pieces of the final squared-difference step
-  (`sum_sqrtG_bound`, `rev_cross_bound_g`, `diffC_final_bound`, `sq_diff_identity_g`). The very
-  last theorem (`spin_step_bound`, combining all of those into the one remaining inequality) was
-  mid-debug when this was pushed — check it first when resuming; it may already pass, or may need
-  one more of the same kind of fix described below.
+- **`proofs/kepler-lipschitz-attempt/energy_bound.totum.py`** — the **energy claim's core bound is
+  fully proved**, both directions (`energy_abs_bound`, the last theorem in the file), machine-
+  checked, resting on exactly the problem's stated hypotheses and nothing else (confirmed clean —
+  no leaked assumptions anywhere in the chain). 17 theorems total, ending with that one. It's built
+  directly on the real published variable names (`ma, mb, al, be, d, Dl, vm, q1..Vc3`), but its
+  claim still has `1/gap`, `1/gapc` in it rather than the goal's cleared-denominator `de` form, and
+  doesn't yet have the final `P*t <= B*sqrt(t^2)` step — see "not started" below.
+- **`proofs/kepler-lipschitz-attempt/spin_bound.totum.py`** (was `spin_bound_wip.totum.py`,
+  renamed now that it's complete) — the **spin claim's core bound is fully proved**: 36 theorems,
+  `spin_abs_bound` (the last one) gives `|Gg - Gcg| <= 2 DeltaG VmG sqrt(VmG^2+DeltaG^2)
+  sqrt(dRg2+dVg2)` both directions, resting on exactly the stated hypotheses, no leaks. Built with
+  *generic* placeholder vectors (`Rg1..Rg3, Vg1..Vg3, Rcg1..Rcg3, Vcg1..Vcg3, DeltaG, VmG` standing
+  in for `r, v, r', v', Delta, V`) rather than the real `al*q+be*Y`-style compound expressions, for
+  the same speed reason noted below — so it still needs a final `.where()` substitution of the real
+  compound expressions, plus a `row_combo`-style lemma connecting `sqrt(dRg2+dVg2)` to `row * dz`
+  (exactly the same lemma `row_combo_bound_squared` already built for the energy half), before it
+  matches the goal's exact shape.
 - **Not started**: assembling both halves into the goal's *exact* published variable names and
-  claim shape (`de`, `le`, `lg`, the `P*t <= B|t|` trick, Jacobi `al, be` rows — see
-  `published-goal.totum.py`), and running `pol check` against it.
+  claim shape (`de`, `le`, `lg`, the `P*t <= B|t|` trick via `every_t_bound`, Jacobi `al, be` rows
+  — see `published-goal.totum.py`), and running `pol check` against it. Both core mathematical
+  bounds are done; what's left is algebraic re-expression (clearing the `1/gap` denominators by
+  multiplying through, connecting the spin proof's generic vectors to the real compound `r,v`
+  expressions, and applying `every_t_bound` to both) — no new lemmas needed, just assembly.
 
 ## Why two files
 
@@ -70,6 +77,22 @@ Also: build every compound-vector fact generically first (bare placeholder unkno
 Rg2, Rg3` standing in for `r`), prove it there, and `.where()`-substitute the real compound
 `al*q+be*Y`-style expression in only at the end — proving the same fact directly on the real
 compound expressions is dramatically slower or hangs, even for facts that are fast once genericized.
+
+**A second, distinct bug, found while finishing the spin half**: a theorem whose own proof body
+does an `if cond: ... else: ...` case split (reported cleanly as `path:` entries, not leaked
+`given:`) **cannot be reused directly as a `using=` hint, nor `.where()`-substituted**, in a
+*different* calling scope — it fails with `theorem '<name>' does not fit here: cannot show
+'<branch condition>' here, and it was given`, even though the branch doesn't leak as a real
+hypothesis when the theorem is checked on its own. The reuse mechanism apparently tries to replay
+the branch condition against the *caller's* ambient `given(...)`, not just take the theorem's
+unconditional conclusion as an axiom. **The fix**: never call into a branched theorem from
+`using=`. Instead, at every place that needs the result, redo the *same* `if/else` locally, and in
+each branch call the underlying *leaf* theorems (the ones that were combined inside the original
+branched theorem, each already scoped to that one case) directly. This cost an extra two rounds of
+restructuring in the spin proof (`spin_dir_bound` → inlined into `spin_abs_bound`'s own `if/else`,
+which needed its own new leaf theorems for the "other" direction in each branch — one trivial
+sign-based bound, one real mirrored geometric derivation via a swapped `reverse_triangle_3d`
+placement).
 
 ## Sources
 
