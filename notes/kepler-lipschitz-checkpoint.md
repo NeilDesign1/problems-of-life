@@ -33,12 +33,41 @@ this looked tractable.
   compound expressions, plus a `row_combo`-style lemma connecting `sqrt(dRg2+dVg2)` to `row * dz`
   (exactly the same lemma `row_combo_bound_squared` already built for the energy half), before it
   matches the goal's exact shape.
-- **Not started**: assembling both halves into the goal's *exact* published variable names and
-  claim shape (`de`, `le`, `lg`, the `P*t <= B|t|` trick via `every_t_bound`, Jacobi `al, be` rows
-  — see `published-goal.totum.py`), and running `pol check` against it. Both core mathematical
-  bounds are done; what's left is algebraic re-expression (clearing the `1/gap` denominators by
-  multiplying through, connecting the spin proof's generic vectors to the real compound `r,v`
-  expressions, and applying `every_t_bound` to both) — no new lemmas needed, just assembly.
+- **In progress, not finished**: `proofs/kepler-lipschitz-attempt/goal-assembly-wip/` holds the
+  attempt at assembling both halves into the goal's *exact* published shape (`de`, `le`, `lg`, the
+  `P*t <= B|t|` trick via `every_t_bound`, Jacobi `al, be` rows — see `published-goal.totum.py`).
+  Uses cross-file `use("energy_bound")` / `use("spin_bound")` to reuse the already-proven theorems
+  rather than re-deriving them (confirmed this works: `use()` exposes a used file's non-underscore
+  top-level names, including proven `@theorem`s, as plain attributes — `energy_lib.energy_abs_bound`
+  can be passed straight into another file's `show(..., using=[...])`). **Neither file in that
+  folder currently passes totum.** `energy_assembly_wip.totum.py` gets through `de_identity`,
+  `le_dz_identity` (after the fix below) and the split `de_le_fac_rhs_bound`/`fac_rhs_eq_le_dz`
+  pieces, but the full file still hadn't finished verifying (still running, or timing out at
+  280-580s) when this checkpoint was written — the last theorems (`de_le_dz_bound` and the
+  not-yet-attempted `energy_goal`) hadn't been confirmed. `spin_assembly_wip.totum.py` gets through
+  `gap_sq_bound` (after the fix below) but then hit a *second* `no case was found` error inside
+  `gapc_sq_bound` that wasn't resolved before time ran out — likely the same class of bug, probably
+  needs the identical fix applied slightly differently, not yet diagnosed.
+- **A third bug found during this assembly pass, and its fix**: combining two already-proven facts
+  in one `show(target, using=[fact_a, fact_b])` can time out (not error — genuinely hang for
+  minutes) when the combination requires the solver to multiply a nontrivial equality through by an
+  extra factor (e.g. proving `A*dz == B*dz` from an already-proven `A == B`), even though `A == B`
+  alone checks instantly. Confirmed by isolating: `A == B` isolated: instant. `A*dz == B*dz` in one
+  `show(..., using=[the A==B theorem, ...])`: hangs. **The fix**: never ask the solver to re-derive
+  the *scaled* identity from scratch. Instead add a tiny generic lemma `eq_mul`
+  (`given(Xe == Ye): show(Xe*Ze == Ye*Ze)`), `.where()`-substitute it using the *already-shown*
+  equality (wrapped in a nested `with given(equality_claim, example=EXAMPLE):` — needs the explicit
+  `example=`, same as the branched-theorem fix below) as its hypothesis, and conclude from that
+  alone. Same fix shape for squaring through an inequality (`sq_monotonic` combined with a
+  `sqrt(E)^2 == E` identity to turn `gap <= Dl` into `r1^2+r2^2+r3^2 <= Dl^2`): show the identity
+  first, re-enter a nested `given(ident, example=EXAMPLE)`, *then* call the squaring lemma inside
+  that scope and show the target from it alone — don't hand the solver the identity and the
+  squaring fact together in one call.
+- Both core mathematical bounds (`energy_abs_bound`, `spin_abs_bound`) are done and clean; what
+  remains in the assembly files is pure plumbing (no new lemmas, no new math) — applying the three
+  bug-fixes above everywhere they're needed, then adding the final `energy_goal`/`spin_goal`
+  theorems (each a one-shot `every_t_bound.where(...)` call) and running `pol check` against the
+  real pinned goal. Not yet submitted anywhere.
 
 ## Why two files
 
