@@ -1,4 +1,4 @@
-# c-3ad573fc9942: checkpoint, in progress (not finished)
+# c-3ad573fc9942: both bounds proved, blocked on a platform CPU budget (not finished)
 
 Problem: <https://problemsoflife.xyz/problems/c-3ad573fc9942> — a pair's Kepler energy and
 squared spin (angular momentum) change by at most an explicit Lipschitz constant times the
@@ -33,41 +33,76 @@ this looked tractable.
   compound expressions, plus a `row_combo`-style lemma connecting `sqrt(dRg2+dVg2)` to `row * dz`
   (exactly the same lemma `row_combo_bound_squared` already built for the energy half), before it
   matches the goal's exact shape.
-- **In progress, not finished**: `proofs/kepler-lipschitz-attempt/goal-assembly-wip/` holds the
-  attempt at assembling both halves into the goal's *exact* published shape (`de`, `le`, `lg`, the
-  `P*t <= B|t|` trick via `every_t_bound`, Jacobi `al, be` rows — see `published-goal.totum.py`).
-  Uses cross-file `use("energy_bound")` / `use("spin_bound")` to reuse the already-proven theorems
-  rather than re-deriving them (confirmed this works: `use()` exposes a used file's non-underscore
-  top-level names, including proven `@theorem`s, as plain attributes — `energy_lib.energy_abs_bound`
-  can be passed straight into another file's `show(..., using=[...])`). **Neither file in that
-  folder currently passes totum.** `energy_assembly_wip.totum.py` gets through `de_identity`,
-  `le_dz_identity` (after the fix below) and the split `de_le_fac_rhs_bound`/`fac_rhs_eq_le_dz`
-  pieces, but the full file still hadn't finished verifying (still running, or timing out at
-  280-580s) when this checkpoint was written — the last theorems (`de_le_dz_bound` and the
-  not-yet-attempted `energy_goal`) hadn't been confirmed. `spin_assembly_wip.totum.py` gets through
-  `gap_sq_bound` (after the fix below) but then hit a *second* `no case was found` error inside
-  `gapc_sq_bound` that wasn't resolved before time ran out — likely the same class of bug, probably
-  needs the identical fix applied slightly differently, not yet diagnosed.
-- **A third bug found during this assembly pass, and its fix**: combining two already-proven facts
-  in one `show(target, using=[fact_a, fact_b])` can time out (not error — genuinely hang for
-  minutes) when the combination requires the solver to multiply a nontrivial equality through by an
-  extra factor (e.g. proving `A*dz == B*dz` from an already-proven `A == B`), even though `A == B`
-  alone checks instantly. Confirmed by isolating: `A == B` isolated: instant. `A*dz == B*dz` in one
-  `show(..., using=[the A==B theorem, ...])`: hangs. **The fix**: never ask the solver to re-derive
-  the *scaled* identity from scratch. Instead add a tiny generic lemma `eq_mul`
-  (`given(Xe == Ye): show(Xe*Ze == Ye*Ze)`), `.where()`-substitute it using the *already-shown*
-  equality (wrapped in a nested `with given(equality_claim, example=EXAMPLE):` — needs the explicit
-  `example=`, same as the branched-theorem fix below) as its hypothesis, and conclude from that
-  alone. Same fix shape for squaring through an inequality (`sq_monotonic` combined with a
-  `sqrt(E)^2 == E` identity to turn `gap <= Dl` into `r1^2+r2^2+r3^2 <= Dl^2`): show the identity
-  first, re-enter a nested `given(ident, example=EXAMPLE)`, *then* call the squaring lemma inside
-  that scope and show the target from it alone — don't hand the solver the identity and the
-  squaring fact together in one call.
-- Both core mathematical bounds (`energy_abs_bound`, `spin_abs_bound`) are done and clean; what
-  remains in the assembly files is pure plumbing (no new lemmas, no new math) — applying the three
-  bug-fixes above everywhere they're needed, then adding the final `energy_goal`/`spin_goal`
-  theorems (each a one-shot `every_t_bound.where(...)` call) and running `pol check` against the
-  real pinned goal. Not yet submitted anywhere.
+- **`proofs/kepler-lipschitz-attempt/goal-assembly-wip/submission_attempt.totum.py`** — the
+  furthest-progressed assembly attempt (supersedes the older `energy_assembly_wip.totum.py` /
+  `spin_assembly_wip.totum.py`, deleted). This is the literal file sent in the two real
+  `pol submit` attempts below. Uses cross-file `use("energy_bound")` / `use("spin_bound")` to reuse
+  the already-proven theorems rather than re-deriving them (confirmed this works: `use()` exposes a
+  used file's non-underscore top-level names, including proven `@theorem`s, as plain attributes —
+  `energy_lib.energy_abs_bound` can be passed straight into another file's
+  `show(..., using=[...])`, via `.where()` substitution of the library's placeholder unknowns for
+  this file's own real ones). All three totum bugs below are fixed in this file, and it is
+  logically complete (every theorem, run standalone with a long-enough timeout, passes). **It is
+  not actually submittable as-is** — see the CPU-budget finding; this is now a throughput problem,
+  not a correctness one.
+- **Two real submissions made, both rejected — not solved on the platform**:
+  - Receipt #592: rejected immediately — `pair_energy_and_spin_lipschitz_goal` (the plain
+    helper function the pinned goal defines) was never called from the `@theorem`
+    `pair_energy_and_spin_lipschitz`; the checker requires the real proof theorem to literally
+    call the goal's own helper function, not just prove an equivalent claim independently. Fixed by
+    ending the theorem with `return pair_energy_and_spin_lipschitz_goal()`.
+  - Receipt #596: ran ~6.5 minutes on the platform's server, then killed (exit code 137, empty
+    log) — a resource/time kill, not a logic error.
+- **Three totum bugs found and fixed during this assembly pass** (all now fixed in
+  `submission_attempt.totum.py`):
+  1. Combining two already-proven facts in one `show(target, using=[fact_a, fact_b])` can time out
+     (not error — genuinely hang for minutes) when the combination requires the solver to multiply
+     a nontrivial equality through by an extra factor (e.g. proving `A*dz == B*dz` from an
+     already-proven `A == B`), even though `A == B` alone checks instantly. **Fix**: never ask the
+     solver to re-derive the *scaled* identity from scratch — add a tiny generic lemma `eq_mul`
+     (`given(Xe == Ye): show(Xe*Ze == Ye*Ze)`), `.where()`-substitute it using the *already-shown*
+     equality (wrapped in a nested `with given(equality_claim, example=EXAMPLE):` — needs the
+     explicit `example=`) as its hypothesis, and conclude from that alone. Same shape for squaring
+     through an inequality: show the identity first, re-enter a nested `given(ident,
+     example=EXAMPLE)`, *then* call the squaring lemma inside that scope — don't hand the solver the
+     identity and the squaring fact together in one call.
+  2. Deeply nesting ~15 steps of work inside *one* giant `@theorem` (one function body, many nested
+     `with given(...)` blocks) is dramatically slower than the exact same steps split into ~15
+     separate small top-level `@theorem`s each reused via `using=`/`.where()` — confirmed by
+     isolating identical logic both ways. **Fix**: never build a deep proof inline in one function;
+     always hoist each intermediate step out to its own top-level theorem, even inside a single
+     file, even when nothing else reuses it.
+  3. `totum` refuses a bare division whose denominator isn't provably nonzero *at the point the
+     Python line defining the expression executes* (`division by X, which could be zero`) — this
+     fires for any module-level `expr = .../(ma+mb)` assignment, since module level has no active
+     `given(...)` context at all. The instinctive fix (wrap the division in a `def f(): return
+     .../(ma+mb)` function, call `f()` lazily inside each theorem's `given()` scope) avoids the
+     error but is **much slower** — confirmed by isolating: the exact same expression written out
+     inline inside the theorem (recomputed fresh, by hand, in every theorem that needs it — no
+     shared function, no module-level constant) is fast; wrapping it in a plain (non-`@theorem`)
+     Python function and calling that function from inside each theorem is dramatically slower, even
+     though it's the same text evaluated the same number of times. **Fix**: never factor a
+     division-bearing expression into a shared helper (function *or* module constant) across
+     theorems — write it out fresh, inline, inside each theorem's own `given()` scope every single
+     time it's needed, exactly matching how `energy_bound.totum.py`'s own `_n_()` helper is used
+     (kept trivially simple — just the one division — and always invoked directly inline, never
+     pre-combined into a bigger shared constant).
+- **The real remaining blocker is a CPU budget, not a bug**: `pol check` reports the platform's
+  actual submission limit as `900 s` wall-clock *and* `300 CPU seconds` — whichever is hit first.
+  Measured directly: loading the two already-independently-proven dependency files via `use()`
+  alone (a file with *zero* new work beyond one trivial sanity theorem) costs **146 CPU seconds**
+  — essentially half the entire budget — because `use()` re-verifies every theorem in a used file
+  from scratch, every single invocation, with no caching keyed on file content/hash. Even after all
+  three bugs above were fixed and the file was restructured into small top-level theorems
+  (confirmed individually fast in isolation), the *energy half alone* pushed total CPU time past
+  500 seconds before being stopped — well outside the remaining ~150 CPU seconds left after the
+  `use()` baseline. **Filed upstream**: <https://github.com/tinyhumansai/totum/issues/852>,
+  with the exact repro and numbers. Two possible fixes proposed there: cache `use()`'d files by
+  content hash, or document the cost so submissions can be budgeted around it. Until one of those
+  lands (or the proof is restructured to need far less `.where()`-substitution of the big library
+  theorems — a substantial redesign with no guaranteed payoff, not attempted), **this problem is
+  not solvable on the platform via the multi-file `use()` pattern as currently documented**, even
+  though both underlying mathematical bounds are fully correct and independently verified.
 
 ## Why two files
 
